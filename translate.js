@@ -25,7 +25,10 @@ function googleTranslateElementInit() {
 }
 
 // Chargement dynamique avec l'URL complète non tronquée
+var domain = 'translate.google.com';
+var path = '/translate_a/element.js?cb=googleTranslateElementInit';
+
 var googleScript = document.createElement('script');
 googleScript.type = 'text/javascript';
-googleScript.src = 'https://googleapis.com' + '/translate_a/element.js?cb=googleTranslateElementInit';
+googleScript.src = 'https://' + domain + path;
 document.body.appendChild(googleScript);
