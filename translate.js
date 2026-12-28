@@ -1,28 +1,31 @@
 function googleTranslateElementInit() {
-    // Détection de la langue du navigateur
     var userLang = navigator.language || navigator.userLanguage;
 
-    // Si la langue n'est pas le français (fr, fr-FR, fr-CA, etc.)
-    if (!userLang.startsWith('fr')) {
+    if (!userLang.toLowerCase().startsWith('fr')) {
+        // On pré-remplit le cookie de Google par sécurité
+        document.cookie = "googtrans=/fr/en; path=/";
+
+        // Initialisation SANS InlineLayout.SIMPLE pour générer le <select>
         new google.translate.TranslateElement({
             pageLanguage: 'fr',
             includedLanguages: 'en',
-            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            autoDisplay: false
         }, 'google_translate_element');
 
-        // Force le déclenchement de la traduction en anglais
-        setTimeout(function() {
+        // Vérifie toutes les 200ms si le menu est prêt (plus fiable que 1000ms fixe)
+        var checkExist = setInterval(function() {
             var select = document.querySelector('select.goog-te-combo');
             if (select) {
                 select.value = 'en';
                 select.dispatchEvent(new Event('change'));
+                clearInterval(checkExist); // On arrête la vérification une fois traduit
             }
-        }, 1000);
+        }, 200);
     }
 }
 
-// Chargement dynamique du script Google Translate requis
+// Chargement dynamique avec l'URL complète non tronquée
 var googleScript = document.createElement('script');
 googleScript.type = 'text/javascript';
-googleScript.src = '//://google.com';
+googleScript.src = 'https://googleapis.com' + '/translate_a/element.js?cb=googleTranslateElementInit';
 document.body.appendChild(googleScript);
